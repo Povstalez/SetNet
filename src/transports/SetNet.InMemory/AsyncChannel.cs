@@ -14,13 +14,15 @@ namespace SetNet.InMemory
     internal sealed class AsyncChannel<T>
     {
         private readonly ConcurrentQueue<T> _queue = new ConcurrentQueue<T>();
+        // Only WaitAsync/Release are used, so there is no OS wait handle to release.
+        // Keep the signal alive for pending reads and for the peer that may still be closing.
         private readonly SemaphoreSlim _signal = new SemaphoreSlim(0);
-        private volatile bool _completed;
+        private int _completed;
 
         /// <summary>Enqueues an item and wakes a waiting reader. Silently ignored once the channel is completed.</summary>
         public void Write(T item)
         {
-            if (_completed) return;
+            if (Volatile.Read(ref _completed) != 0) return;
             _queue.Enqueue(item);
             try { _signal.Release(); } catch (SemaphoreFullException) { /* saturated; a reader will drain */ }
         }
@@ -28,7 +30,7 @@ namespace SetNet.InMemory
         /// <summary>Marks the channel complete; after the backlog drains, reads return <c>(false, default)</c>.</summary>
         public void Complete()
         {
-            _completed = true;
+            if (Interlocked.Exchange(ref _completed, 1) != 0) return;
             try { _signal.Release(); } catch (SemaphoreFullException) { /* a reader is already scheduled */ }
         }
 
@@ -41,13 +43,9 @@ namespace SetNet.InMemory
             while (true)
             {
                 if (_queue.TryDequeue(out var item)) return (true, item);
-                if (_completed) return (false, default!);
-                try { await _signal.WaitAsync(ct).ConfigureAwait(false); }
-                catch (System.ObjectDisposedException) { return (false, default!); }
+                if (Volatile.Read(ref _completed) != 0) return (false, default!);
+                await _signal.WaitAsync(ct).ConfigureAwait(false);
             }
         }
-
-        /// <summary>Releases the underlying signal.</summary>
-        public void Dispose() { try { _signal.Dispose(); } catch { /* ignore */ } }
     }
 }

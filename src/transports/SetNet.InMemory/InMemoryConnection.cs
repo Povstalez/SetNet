@@ -70,10 +70,6 @@ namespace SetNet.InMemory
         }
 
         /// <inheritdoc/>
-        public void Dispose()
-        {
-            Close();
-            _inbound.Dispose();
-        }
+        public void Dispose() => Close();
     }
 }
