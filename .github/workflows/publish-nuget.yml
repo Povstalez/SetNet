@@ -64,6 +64,9 @@ jobs:
             echo "::endgroup::"
           done
 
+      - name: Verify NuGet transport compatibility
+        run: bash tests/SetNet.PackageSmoke/verify-nuget.sh ./artifacts
+
       - name: Push to NuGet
         # Push every produced package; --skip-duplicate makes re-runs idempotent and silently
         # skips the packages that were not bumped since the previous release.

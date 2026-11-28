@@ -126,10 +126,6 @@ namespace SetNet.InMemory
         }
 
         /// <inheritdoc/>
-        public void Dispose()
-        {
-            Stop();
-            _accepts.Dispose();
-        }
+        public void Dispose() => Stop();
     }
 }
