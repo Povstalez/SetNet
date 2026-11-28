@@ -15,15 +15,7 @@ The transport is pluggable behind a thin abstraction in `SetNet/Core/Transport/`
 dotnet build
 ```
 
-**Run the unit + integration tests (xUnit):**
-```bash
-dotnet test tests/SetNet.UnitTests/SetNet.UnitTests.csproj
-```
-
-**Run the in-process transport scenarios (manual harness):**
-```bash
-dotnet run --project tests/SetNet.Tests -- <frag|tcp|udp|loss|both|idle|deadlock>
-```
+**Transport package verification:** The NuGet release workflow runs `tests/SetNet.PackageSmoke/verify-nuget.sh` against the release packages.
 
 **Run the example chat (separate server + client):**
 ```bash
@@ -457,15 +449,7 @@ Projects are organized under `src/` by purpose (`src/core/`, `src/serializers/`,
   - `Logging/`: ILogger, ConsoleLogger, NoOpLogger
   - `Utils/`: GameLoopScheduler, UpdateScheduler
 
-- **SetNet.Tests/**: Manual in-process scenario harness demonstrating the framework
-  - `Core/`: MainServer, MainClient, PlayerPeer, `Scenarios` (in-process transport tests), LossStats
-  - `Data/`: MessageTypes, TestMessage, UpdateClientIdMessage, LossCountMessage
-  - `Messages/`: Handler implementations for test messages
-  - `Program.cs`: scenario dispatcher — `dotnet run --project tests/SetNet.Tests -- <frag|tcp|udp|loss|both|idle|deadlock>`
-
-- **SetNet.UnitTests/**: xUnit unit + integration test project (`dotnet test`)
-  - Unit: PacketBuilder (incl. fragmentation), UdpDatagram, AsyncQueue, MonotonicClock, Configuration.Validate, MessageProcessor, CommandExecutor, ReliabilityChannel (ordered/dedup)
-  - `Integration/`: end-to-end TCP/UDP/loss/Both round-trips via a small echo harness. The library exposes internals to this project via `[InternalsVisibleTo]`.
+- **tests/SetNet.PackageSmoke/**: Consumer-only transport round trips against packaged artifacts.
 
 - **examples/**: A runnable chat example using the library, split into separate processes
   - `Chat.Shared/`: message-type enum + MessagePack DTOs shared by both ends

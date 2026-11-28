@@ -377,7 +377,7 @@ config.ValidateProduction(); // throws if production-blocking errors remain
 
 ## Performance
 
-In-process benchmark (`dotnet run -c Release --project tests/SetNet.Tests -- bench`, ServerGC):
+Historical in-process benchmark (ServerGC; the original harness is preserved in the [v1.6.3 tag](https://github.com/Povstalez/SetNet/tree/v1.6.3/tests/SetNet.Tests)):
 
 | Mode | Throughput (1 connection) | Optimized for |
 |---|---|---|
@@ -399,9 +399,6 @@ In-process benchmark (`dotnet run -c Release --project tests/SetNet.Tests -- ben
 
 ```bash
 dotnet build                                              # build (library targets netstandard2.1)
-dotnet test tests/SetNet.UnitTests/SetNet.UnitTests.csproj      # 129 unit + integration tests
-dotnet run --project tests/SetNet.Tests -- <frag|tcp|udp|loss|both|idle|deadlock>   # in-process transport scenarios
-dotnet run --project tests/SetNet.Tests -- bench                # throughput / connection benchmark
 
 # chat example (two terminals) — SetNet.Protocol channel + [Op]/[Event]
 dotnet run --project examples/Chat/Chat.Server -- 127.0.0.1 5000
